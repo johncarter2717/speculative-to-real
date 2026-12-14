@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Data, Shards, Caches & Local Databases
+data/
+corpus_a_shards/
+corpus_b_shards/
+qdrant_storage/
+hf_cache/
+.cache/
+.worker_tmp/
+*.parquet
+*.db
+*.sqlite3
+*.zip
+*.fb2
+*.gz
+
+# Generated HTML Audit Reports & Secrets
+audit_report*.html
+manual_audit_labels.json
+stage1_*.csv
+stage2_statistical_report.json
+.env
+.DS_Store

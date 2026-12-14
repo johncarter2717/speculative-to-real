@@ -1,0 +1,60 @@
+version: "3.9"
+
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: speculative_qdrant
+    restart: unless-stopped
+    ports:
+      - "6333:6333" # REST API & Web UI
+      - "6334:6334" # gRPC API
+    volumes:
+      - ./qdrant_storage:/qdrant/storage
+    environment:
+      - QDRANT__SERVICE__GRPC_PORT=6334
+      - QDRANT__STORAGE__PERFORMANCE__MAX_SEARCH_THREADS=0
+
+  tei-embedder:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.5
+    # Для GPU (NVIDIA) замените образ на: ghcr.io/huggingface/text-embeddings-inference:1.5
+    # и раскомментируйте секцию deploy ниже
+    container_name: speculative_bge_m3
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    volumes:
+      - ./hf_cache:/data
+    command:
+      - "--model-id"
+      - "BAAI/bge-m3"
+      - "--dtype"
+      - "float16"
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+  tei-reranker:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.5
+    # Для GPU (NVIDIA) используйте: ghcr.io/huggingface/text-embeddings-inference:1.5
+    container_name: speculative_reranker
+    restart: unless-stopped
+    ports:
+      - "8082:80"
+    volumes:
+      - ./hf_cache:/data
+    command:
+      - "--model-id"
+      - "BAAI/bge-reranker-v2-m3"
+      - "--dtype"
+      - "float16"
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
